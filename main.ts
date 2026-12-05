@@ -12,6 +12,11 @@ import { fileURLToPath } from "node:url";
 const MIN_CHARS = 1;
 const MAX_CHARS = 240;
 
+// The gate requires UTF-8 text, so decode strictly: a file with invalid
+// UTF-8 bytes must fail loudly instead of silently reaching the judge
+// with replacement characters in place of the author's call.
+const decoder = new TextDecoder("utf-8", { fatal: true });
+
 function loadCall(): Buffer {
   const folder = dirname(fileURLToPath(import.meta.url));
   return readFileSync(join(folder, "entry.txt"));
@@ -19,7 +24,7 @@ function loadCall(): Buffer {
 
 function main(): void {
   const call = loadCall();
-  const length = call.toString("utf8").trim().length;
+  const length = decoder.decode(call).trim().length;
   if (length < MIN_CHARS || length > MAX_CHARS) {
     throw new Error(
       `entry.txt holds ${length} characters; the gate accepts ${MIN_CHARS}-${MAX_CHARS}`,
